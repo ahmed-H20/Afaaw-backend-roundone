@@ -11,6 +11,12 @@ const userSchema = new mongoose.Schema(
       trim: true,
       // select: false,
     },
+    role: { type: String, enum: ["user", "admin"], default: "user" },
+    active: { type: Boolean, default: true },
+    passwordChangedAt: { type: Date },
+    passwordResetCode: { type: String },
+    passwordResetCodeExpiresAt: { type: Date },
+    passwordResetCodeVerified: { type: Boolean, default: false },
   },
   {
     timestamps: true,
@@ -21,6 +27,16 @@ const userSchema = new mongoose.Schema(
 userSchema.pre("save", async function (next) {
   this.password = await bcrypt.hash(this.password, 12);
 });
+
+// true if password was changed after the JWT was issued
+userSchema.methods.changedPasswordAfter = function (jwtIat) {
+  if (!this.passwordChangedAt) {
+    return false;
+  }
+  // convert to seconds:
+  const changedAt = parseInt(this.passwordChangedAt.getTime() / 1000, 10);
+  return jwtIat < changedAt;
+};
 
 const User = mongoose.model("User", userSchema);
 module.exports = User;

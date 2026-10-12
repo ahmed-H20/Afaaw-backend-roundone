@@ -1,5 +1,7 @@
-const express = require("express");
 const dotenv = require("dotenv");
+dotenv.config();
+
+const express = require("express");
 const connectDB = require("./config/db");
 const User = require("./models/userModels");
 const productRoute = require("./routes/productRoute");
@@ -13,8 +15,6 @@ const orderItemRoute = require("./routes/orderItemRoute");
 const authRoute = require("./routes/authRoute");
 const ApiError = require("./utils/ApiError");
 const globalErrorHandler = require("./middlewares/globalErrorHandler");
-
-dotenv.config();
 const app = express();
 app.use(express.json());
 
