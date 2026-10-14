@@ -19,7 +19,7 @@ const { protect, allowedTo } = require("../services/authService");
 router.post(
   "/",
   protect,
-  allowedTo("admin"),
+  allowedTo("user"),
   createProductValidation,
   createProduct,
 );

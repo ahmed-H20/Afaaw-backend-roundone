@@ -12,10 +12,10 @@ const transporter = nodemailer.createTransport({
 //   2- send email
 const sendEmail = async (options) => {
   const result = await transporter.sendMail({
-    from: process.env.SMTP_USER,
-    to: "samaali2h@gmail.com",
-    subject: "your reset code is valid for 10 minutes",
-    text: `your reset code is ${options.text}`,
+    from: options.from,
+    to: options.to,
+    subject: options.subject,
+    text: options.text,
   });
   if (!result) {
     return new ApiError("Failed to send email", 500);

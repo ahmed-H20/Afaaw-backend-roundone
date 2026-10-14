@@ -150,6 +150,7 @@ const verifyResetCode = async (req, res, next) => {
 
   // 2- make passwordResetCodeVerified = true
   user.passwordResetCodeVerified = true;
+  user.passwordResetCodeExpiresAt = new Date(Date.now() + 10 * 60 * 1000); //10 minutes;
   await user.save();
 
   // 3- send response
@@ -157,8 +158,43 @@ const verifyResetCode = async (req, res, next) => {
     message: "Reset code verified✅",
   });
 };
-// logout
 // reset password
+const resetPassword = async (req, res, next) => {
+  // 1- get user by email
+  const user = await User.findOne({
+    email: req.body.email,
+  });
+  if (!user) {
+    return next(new ApiError("User not found", 404));
+  }
+
+  // 2- check if passwordResetCodeVerified = true
+  if (
+    !user.passwordResetCodeVerified ||
+    user.passwordResetCodeExpiresAt < Date.now()
+  ) {
+    return next(new ApiError("Reset code not verified or expired", 400));
+  }
+
+  const token = generateToken({ userId: user._id });
+  // 3- reset password and make other fields empty
+  user.password = req.body.newPassword;
+  user.passChangedAt = Date.now();
+  user.passwordResetCode = undefined;
+  user.passwordResetCodeExpiresAt = undefined;
+  user.passwordResetCodeVerified = false;
+  user.passwordResetCodeExpiresAt = undefined;
+
+  await user.save();
+
+  // 4- generate new token and send it with req
+  res.status(200).json({
+    message: "Password reset successfully✅",
+    token: token,
+  });
+};
+
+// logout
 
 module.exports = {
   signup,
@@ -167,4 +203,5 @@ module.exports = {
   allowedTo,
   forgotPassword,
   verifyResetCode,
+  resetPassword,
 };

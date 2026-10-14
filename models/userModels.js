@@ -25,7 +25,12 @@ const userSchema = new mongoose.Schema(
 
 // hash password before saving in database >> by mongoose middleware
 userSchema.pre("save", async function (next) {
+  // check if password was changed
+  if (!this.isModified("password")) return;
+
   this.password = await bcrypt.hash(this.password, 12);
+
+  this.passwordChangedAt = Date.now() - 1000;
 });
 
 // true if password was changed after the JWT was issued
