@@ -15,6 +15,7 @@ const orderItemRoute = require("./routes/orderItemRoute");
 const authRoute = require("./routes/authRoute");
 const ApiError = require("./utils/ApiError");
 const globalErrorHandler = require("./middlewares/globalErrorHandler");
+const path = require("path");
 const app = express();
 app.use(express.json());
 
@@ -23,6 +24,8 @@ const PORT = process.env.PORT || 3000;
 app.get("/", (req, res) => {
   res.send("Hello, World!");
 });
+
+app.use(express.static(path.join("uploads")));
 
 const startServer = async () => {
   try {
