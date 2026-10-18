@@ -5,6 +5,7 @@ const userSchema = new mongoose.Schema(
   {
     fullName: { type: String, required: true },
     email: { type: String, required: true, unique: true },
+    profilePicture: { type: String, default: null },
     password: {
       type: String,
       required: true,
@@ -42,6 +43,16 @@ userSchema.methods.changedPasswordAfter = function (jwtIat) {
   const changedAt = parseInt(this.passwordChangedAt.getTime() / 1000, 10);
   return jwtIat < changedAt;
 };
+
+// return the profile picture url
+const returnImageUrl = function (doc) {
+  if (doc.profilePicture) {
+    doc.profilePicture = `${process.env.BASE_URL}/users/${doc.profilePicture}`;
+  }
+};
+userSchema.post("save", returnImageUrl);
+userSchema.post("init", returnImageUrl);
+userSchema.post(/^find^/, returnImageUrl);
 
 const User = mongoose.model("User", userSchema);
 module.exports = User;

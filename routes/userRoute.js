@@ -7,6 +7,7 @@ const {
 } = require("../utils/validations/userValidation");
 
 const { protect } = require("../services/authService");
+const { uploadSingleImage } = require("../middlewares/uploadImagesMiddleware");
 
 const {
   createUser,
@@ -21,9 +22,15 @@ const {
   activateLoggedInUser,
 } = require("../services/userService");
 
+router.post(
+  "/",
+  uploadSingleImage("profilePicture"),
+  createUserValidation,
+  createUser,
+);
+
 router.use(protect);
 
-router.post("/", createUserValidation, createUser);
 router.get("/", getAllUsers);
 router.get("/me", getLoggedInUserData, getUserById);
 router.get("/:id", userIdValidation, getUserById);
